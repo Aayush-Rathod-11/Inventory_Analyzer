@@ -1,72 +1,83 @@
-# BrewLine — Voice Ordering Agent (DataForge x Pathway x Rime Hackathon)
+# 📦 SCM Inventory & Procure-to-Pay Analyzer
 
-A hands-busy voice ordering assistant that proves it handles **interruption
-and recovery**: when a customer changes their order mid-confirmation, the
-agent stops the stale audio, discards the outdated tool result, and speaks
-back only the corrected total.
+![Python](https://img.shields.io/badge/Python-3.9+-blue?logo=python&logoColor=white)
+![Pandas](https://img.shields.io/badge/Pandas-Data%20Analysis-150458?logo=pandas&logoColor=white)
+![Matplotlib](https://img.shields.io/badge/Matplotlib-Visualization-11557c)
+![Domain](https://img.shields.io/badge/Domain-Supply%20Chain%20Management-green)
 
-## Target user & why voice is necessary
-A customer ordering coffee while driving or with hands full. Typing an order
-isn't an option — voice is the only usable channel. Removing speech removes
-the product.
+A beginner-friendly Python project that simulates ERP supply chain data (similar to **Microsoft Dynamics 365 SCM**) and analyses inventory, vendors and sales.
 
-## The hard voice problem we chose
-**Interruption and recovery.** Order pricing/availability is checked via a
-simulated slow backend call. If the customer speaks again before that check
-returns, the agent must not read out the now-stale total.
+> ℹ️ All data is **simulated** (fixed random seed) for learning SCM processes. It is not real company data.
 
-## Architecture
-```
-User mic ─▶ LiveKit room ─▶ Deepgram STT ─▶ GPT-4o-mini (LLM + tool calling)
-                                                   │
-                                     check_order_total (function tool,
-                                     simulated 3s pricing lookup, version-
-                                     checked for staleness)
-                                                   │
-                                                   ▼
-                                          Rime TTS (arcana, websocket
-                                          streaming) ─▶ LiveKit room ─▶ user
-```
-- **Orchestration/transport:** LiveKit Agents (`AgentServer` / `AgentSession`)
-- **VAD / turn detection:** Silero (bundled)
-- **STT:** Deepgram nova-3
-- **LLM:** OpenAI gpt-4o-mini
-- **TTS (primary spoken output):** Rime — model `arcana`, speaker
-  `<FILL IN FROM RIME'S LIVE CATALOG BEFORE SUBMITTING>`, language `eng`,
-  `use_websocket=True` for lower-latency streaming
-- **Endpoint/transport:** Rime's default HTTP/WebSocket API via the official
-  `livekit-plugins-rime` package (not LiveKit Inference) — swap this note if
-  your team switches
-- **Audio format:** PCM (plugin default)
+---
 
-## Setup
+## 🎯 Problem Statement
+
+A growing manufacturing company manages purchasing, stock and sales in an ERP system, but faces three everyday problems:
+
+- 📉 **Stock-outs:** items run out because nobody is alerted before stock falls too low.
+- 🚚 **Late deliveries:** some vendors deliver after the promised date, and there is no easy way to compare them.
+- 💰 **No item priority:** every item gets equal attention, even though a few items bring most of the revenue.
+
+## ✅ What This Project Solves
+
+| 🔧 SCM Process | ❓ Question | 💡 Solution in this project |
+|---|---|---|
+| 🏬 Inventory Management | Which items must be reordered, and how much? | Compares stock with reorder point and suggests an order quantity |
+| 🛒 Procure to Pay | Which vendors deliver on time? | Calculates on-time delivery %, average delivery days and spend per vendor |
+| 💵 Order to Cash | Which items matter most? | ABC analysis ranks items by revenue (A = top ~70%, B = next 20%, C = rest) |
+
+## 🗂️ Dataset (Simulated)
+
+- 📋 **10 items** with unit cost, stock on hand and reorder point
+- 🏭 **4 vendors**
+- 🧾 **60 purchase orders** (quantity, promised vs actual delivery days)
+- 🛍️ **200 sales orders**
+
+## ⚙️ How It Works
+
+1. Create master data (items, vendors, warehouse stock)
+2. Generate purchase orders and sales orders
+3. Run the three analyses with Pandas
+4. Save results as CSV files and a dashboard chart
+
+## 📊 Output
+
+| File | Content |
+|---|---|
+| `reorder_alerts.csv` | Items below reorder point + suggested order quantity |
+| `vendor_performance.csv` | On-time %, delivery days, spend per vendor |
+| `abc_analysis.csv` | Item classes A / B / C |
+| `scm_dashboard.png` | Stock vs reorder point, vendor on-time %, ABC chart |
+
+![Dashboard](scm_dashboard.png)
+
+## 🔍 Sample Results
+
+- 🚨 5 of 10 items are below their reorder point (e.g., Motor, Copper Wire, Battery)
+- ⭐ Class A items: Motor, Circuit Board, LED Panel
+- 🚚 On-time delivery ranges from about 31% to 40% across vendors, so all vendors need improvement
+
+## 🚀 How to Run
+
 ```bash
-python -m venv .venv && source .venv/bin/activate
+git clone https://github.com/Aayush-Rathod-11/SCM-Inventory-Analyzer.git
+cd SCM-Inventory-Analyzer
 pip install -r requirements.txt
-cp .env.example .env   # fill in real keys — never commit .env
-python agent.py dev
+python scm_analysis.py
 ```
-Connect via the LiveKit Agents Playground (or your own frontend) pointed at
-your LiveKit Cloud project.
 
-## Known limitations
-- Menu and pricing are hardcoded (`MENU` dict in `agent.py`) — not a real POS.
-- Staleness detection is a manual version counter, not a production-grade
-  cancellation primitive — documented deliberately in RIME_EVIDENCE.md so
-  judges can see exactly how it works.
-- No telephony bridge — this is browser/WebRTC only in the current build.
-- Single order at a time; no persistence across sessions.
+## 🛠️ Tech Stack
 
-## Failure behavior
-- Unknown menu items → agent asks for clarification instead of guessing a
-  price.
-- If Rime TTS is unreachable, `<DESCRIBE YOUR FALLBACK HERE — REQUIRED BY THE
-  HACKATHON RULES. Even "the agent goes silent and logs an error" is a valid,
-  disclosed answer, but you must state something.>`
+🐍 Python • 🐼 Pandas • 🔢 NumPy • 📈 Matplotlib
 
-## Speech provider
-Rime is the default and only TTS path in this build (no fallback provider
-configured yet — see "Failure behavior" above; disclose whatever you decide
-before the demo).
+## 🔮 Future Improvements
 
-See `RIME_EVIDENCE.md` for the acceptance test, procedure, and results.
+- Connect real data from Excel / SQL
+- Build a Power BI dashboard
+- Add demand forecasting
+
+## 👤 Author
+
+**Aayush Rathod**
+🔗 [GitHub](https://github.com/Aayush-Rathod-11) • 💼 [LinkedIn](https://www.linkedin.com/in/aayush-rathod-54b806339)
