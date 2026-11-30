@@ -1,0 +1,6 @@
+item_id,item_name,vendor,on_hand,reorder_point,suggested_order_qty
+ITM002,Copper Wire,Delta Components,30,50,70
+ITM003,Circuit Board,Gamma Industries,15,20,25
+ITM005,Battery,Beta Traders,25,40,55
+ITM007,Motor,Alpha Supplies,8,15,22
+ITM008,Sensor,Gamma Industries,22,30,38

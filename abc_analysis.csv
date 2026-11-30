@@ -1,0 +1,11 @@
+item_id,item_name,revenue,cum_pct,class
+ITM007,Motor,58825.0,24.2,A
+ITM003,Circuit Board,53352.0,46.2,A
+ITM006,LED Panel,39780.0,62.6,A
+ITM002,Copper Wire,26988.0,73.7,B
+ITM005,Battery,23868.0,83.5,B
+ITM008,Sensor,21476.0,92.4,C
+ITM009,Cable Set,7410.0,95.4,C
+ITM004,Plastic Case,5284.5,97.6,C
+ITM010,Packaging Box,3806.4,99.2,C
+ITM001,Steel Bolt,2054.0,100.0,C
